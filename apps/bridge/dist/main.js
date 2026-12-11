@@ -2195,6 +2195,13 @@ webSocketServer.on("connection", (webSocket) => {
                 closeBoth(1008, "Invalid bridge token");
                 return;
             }
+            // TigerCraft teacher-only mode: the destination is a single literal endpoint.
+            // Check before the special LAN route and before DNS/SRV resolution.
+            if (process.env.GAIUS_TIGERCRAFT_LOCAL_ONLY === "1" &&
+                (request.host !== "127.0.0.1" || request.port !== 25565)) {
+                closeBoth(1008, "TigerCraft relay only permits 127.0.0.1:25565");
+                return;
+            }
             sessionProtocolDeclaration = request.protocolTable;
             const localTunnel = parseLocalTunnelHost(request.host);
             if (localTunnel !== undefined) {
