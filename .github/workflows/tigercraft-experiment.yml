@@ -1,0 +1,23 @@
+name: TigerCraft local relay checks
+on:
+  push:
+    branches: [tigercraft]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: apps/bridge
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: bash -n ../../tigercraft/start-local-relay.sh && node --check dist/main.js && node tigercraft-local-smoke.mjs
